@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161719">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: data:; connect-src 'none'; object-src 'none'">
+  <title>InkLab 3D — Примерочная тату</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23161719'/%3E%3Cpath fill='%23c0ff49' d='M18 2h4l-1 13 10-9 3 3-9 10 13-1v4l-13-1 9 10-3 3-10-9 1 13h-4l1-13-10 9-3-3 9-10-13 1v-4l13 1-9-10 3-3 10 9z'/%3E%3C/svg%3E">
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="InkLab">
+      <svg viewBox="0 0 38 38" class="mark" aria-hidden="true">
+        <path d="M16 0h6l-1.6 13.5L30.3 3l4.3 4.3-10.3 10L38 16v6l-13.7-1.5 10.3 10.2-4.3 4.3-9.9-10.5L22 38h-6l1.5-13.5L7.4 35l-4.3-4.3 10.5-10.2L0 22v-6l13.6 1.3L3.1 7.2 7.4 3l10.1 10.5Z"/>
+      </svg>
+      <svg viewBox="0 0 132 28" class="word" aria-hidden="true">
+        <g transform="translate(5 1) skewX(-10)" fill="currentColor">
+          <path d="M0 0h7v26H0zM10 26V0h7l9 14V0h6.8v26h-7L16.8 12v14zM36 0h7v10.6L52 0h8.5L50 11.6 56.9 26h-8l-4.1-9-1.8 2v7h-7zM61 0h7v19.7h10L75.6 26H61z"/>
+          <path fill-rule="evenodd" d="M76.8 26 86 0h8.1l8.4 26h-7.4l-1.3-4.6h-8.1L84.2 26zM87.3 16h5l-2.4-9zm17.1 10V0h12.3c5.8 0 8.6 2.5 8.6 6.6 0 2.8-1.2 4.7-3.8 5.7 3 .7 4.8 3.1 4.8 6.2 0 4.5-3.4 7.5-9 7.5zm6.9-20.6v4.7h4.5c1.8 0 2.7-.8 2.7-2.4 0-1.5-1-2.3-2.8-2.3zm0 9.8v5.1h5.1c1.9 0 2.9-.9 2.9-2.6s-1.1-2.5-3-2.5z"/>
+        </g>
+      </svg>
+    </div>
+    <span class="header-divider"></span>
+    <h1>Примерочная тату</h1><span class="tag">3D</span>
+    <button id="help" class="help" aria-label="Как пользоваться"><i data-icon="help"></i><span>Как пользоваться</span></button>
+    <button id="save" class="primary" disabled><i data-icon="download"></i>Сохранить</button>
+  </header>
+  <main inert>
+    <aside id="library" class="library">
+      <div class="lib-head">
+        <h2>Эскизы</h2>
+        <button id="upload" class="upload">
+          <i data-icon="upload"></i>
+          <strong>Загрузить эскиз</strong>
+          <small>PNG, JPG, WEBP, SVG</small>
+        </button>
+        <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.svg,.webp" multiple>
+        <div class="tabs">
+          <button id="collectionTab" aria-pressed="true">Коллекция</button>
+          <button id="ownTab" aria-pressed="false">Мои эскизы<span id="count" hidden></span></button>
+        </div>
+      </div>
+      <div class="scroll gallery-scroll">
+        <div class="grid" id="collection"></div>
+        <div class="grid" id="own" hidden></div>
+        <p id="empty" hidden>Здесь появятся ваши эскизы. Загрузите файл или перетащите его в окно.</p>
+      </div>
+    </aside>
+    <section class="stage" id="stage" aria-label="Примерка татуировки">
+      <canvas id="preview" tabindex="0" aria-label="Модель. Потяните за модель, чтобы повернуть её. Перетащите эскиз на коже. Стрелки вправо и влево поворачивают камеру."></canvas>
+      <div class="loading" id="loading" role="status"><i data-icon="cube"></i>Загружаем 3D-модели…</div>
+      <div id="outline" hidden aria-hidden="true">
+        <span class="dot nw" data-adjust="scale"></span><span class="dot ne" data-adjust="scale"></span>
+        <span class="dot sw" data-adjust="scale"></span><span class="dot se" data-adjust="scale"></span>
+        <span id="turn" data-adjust="turn"><i data-icon="turn"></i></span>
+      </div>
+      <div class="float tools history">
+        <button id="undo" disabled aria-label="Отменить" title="Отменить (Ctrl / ⌘ Z)"><i data-icon="undo"></i></button>
+        <button id="redo" disabled aria-label="Повторить" title="Повторить (Ctrl / ⌘ Shift Z)"><i data-icon="redo"></i></button>
+      </div>
+      <div class="float tools view-tools">
+        <button id="compare" aria-pressed="false" aria-label="Скрыть тату" title="Скрыть тату"><i data-icon="eye"></i></button>
+        <button id="expand" aria-label="Развернуть" title="Развернуть"><i data-icon="expand"></i></button>
+      </div>
+      <button class="float arrow prev" aria-label="Предыдущий ракурс" title="Предыдущий ракурс" id="prev"><i data-icon="left"></i></button>
+      <button class="float arrow next" aria-label="Следующий ракурс" title="Следующий ракурс" id="next"><i data-icon="right"></i></button>
+      <div id="orbitControl">
+        <button id="rotation" aria-label="Вид спереди" title="Вид спереди"><i data-icon="orbit"></i><span id="azimuth">55°</span></button>
+        <input id="orbit" aria-label="Вращение на 360 градусов" type="range" min="0" max="360" step="1" value="55">
+      </div>
+      <div class="dock" id="dock">
+        <button class="zone" id="zone" aria-label="Выбрать часть тела" aria-expanded="false" aria-controls="zones"><i data-icon="body"></i><span id="zoneLabel">Плечо</span><i data-icon="down"></i></button>
+        <span class="divider"></span>
+        <button id="locate" title="Повернуть к тату" aria-label="Повернуть к тату"><i data-icon="focus"></i></button>
+        <span class="divider"></span>
+        <button id="minus" aria-label="Отдалить" title="Отдалить"><i data-icon="minus"></i></button>
+        <button id="zoom" aria-label="Показать модель в полный рост" title="Показать модель в полный рост">100%</button>
+        <button id="plus" aria-label="Приблизить" title="Приблизить"><i data-icon="plus"></i></button>
+        <div class="zones" id="zones" hidden></div>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </section>
+    <aside class="inspector scroll" id="inspector">
+      <section id="model">
+        <h2>Модель</h2>
+        <div class="gender">
+          <button id="male" aria-pressed="true"><canvas id="thumb-male" aria-hidden="true"></canvas><span>Мужская</span><i data-icon="check"></i></button>
+          <button id="female" aria-pressed="false"><canvas id="thumb-female" aria-hidden="true"></canvas><span>Женская</span><i data-icon="check"></i></button>
+        </div>
+        <h3>Тон кожи</h3>
+        <div class="tones" aria-label="Тон кожи" id="tones">
+          <button aria-label="Очень светлый" style="--tone:#f7d8c0"></button>
+          <button aria-label="Светлый" style="--tone:#e9b898"></button>
+          <button aria-label="Средний" style="--tone:#ce9069" aria-pressed="true"></button>
+          <button aria-label="Смуглый" style="--tone:#9f6244"></button>
+          <button aria-label="Тёмный" style="--tone:#633d2c"></button>
+        </div>
+      </section>
+      <section id="tattoo">
+        <div class="row heading">
+          <h2>Татуировка</h2>
+          <button id="reset" title="Сбросить настройки" aria-label="Сбросить настройки"><i data-icon="reset"></i></button>
+        </div>
+        <div class="layers"><div id="layers" aria-label="Татуировки на модели"></div>
+          <button id="add" title="Добавить ещё тату" aria-label="Добавить ещё тату"><i data-icon="plus"></i></button>
+        </div>
+        <fieldset id="settings">
+          <div class="sliders" id="sliders"></div>
+          <div class="row flip">
+            <h3>Отразить</h3>
+            <button id="flipX" aria-pressed="false" aria-label="Отразить по горизонтали" title="По горизонтали"><i data-icon="flip"></i></button>
+            <button id="flipY" aria-pressed="false" aria-label="Отразить по вертикали" title="По вертикали"><i data-icon="flip"></i></button>
+          </div>
+          <label class="row remove-bg" id="cutRow" hidden>Убрать белый фон<input type="checkbox" role="switch" id="cut" checked></label>
+          <div class="row actions"><button id="place" aria-pressed="false"><i data-icon="move"></i>Переместить</button>
+            <button class="delete" id="remove" title="Удалить тату" aria-label="Удалить тату"><i data-icon="trash"></i></button></div>
+        </fieldset>
+        <p hidden id="noTattoo">Выберите эскиз, чтобы настроить татуировку.</p>
+      </section>
+    </aside>
+    <nav id="mobile" aria-label="Инструменты">
+      <button data-panel="library"><i data-icon="grid"></i>Эскизы</button>
+      <button data-panel="model"><i data-icon="body"></i>Модель</button>
+      <button data-panel="tattoo"><i data-icon="adjust"></i>Настройки</button>
+    </nav>
+  </main>
+  <dialog id="guide">
+    <div class="row heading"><h2>Как пользоваться</h2><button id="close" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <ol>
+      <li><b>Выберите эскиз</b> из коллекции или загрузите свой. Для рисунков на бумаге можно убрать белый фон.</li>
+      <li><b>Настройте модель.</b> Потяните за модель влево или вправо, чтобы повернуть её на 360°. Тату останется на коже. Стрелки поворачивают на 45°, а прицел возвращает к выбранной татуировке.</li>
+      <li><b>Перетащите тату</b> прямо по коже или нажмите «Переместить» и выберите новое место. Можно также дважды нажать на кожу. В меню под моделью есть готовые положения. Потяните за угол, чтобы изменить размер, или за круглую стрелку, чтобы повернуть рисунок.</li>
+      <li><b>Приблизьте модель</b> колесом мыши или двумя пальцами. Чтобы сдвинуть кадр, перетащите его двумя пальцами или правой кнопкой мыши. Нажмите на процент масштаба, чтобы увидеть модель в полный рост.</li>
+      <li><b>Добавьте ещё тату.</b> Нажмите плюс рядом с миниатюрами татуировок и выберите эскиз. Переключайтесь между рисунками, нажимая на них.</li>
+      <li><b>Сохраните PNG.</b> В файл попадёт видимая часть модели без кнопок и рамок.</li>
+    </ol>
+    <p>Ваши эскизы обрабатываются на этом устройстве и доступны до перезагрузки страницы.</p>
+  </dialog>
+  <div id="dropOverlay" hidden><i data-icon="upload"></i>Отпустите, чтобы загрузить эскиз</div>
+  <script>
+    'use strict';
+    /* CODE */
+  </script>
+  <!-- FONT LICENSE -->
+</body>
+</html>
